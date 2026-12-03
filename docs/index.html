@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142822">
+  <meta name="description" content="Explore published pizza dough formulas in 3D and build a recipe around your oven, time, and ideal crust.">
+  <title>Dough Atlas · Pizza dough workbench</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23142822'/%3E%3Cpath d='M7 21 16 6l9 15-9 5zM16 6v20M7 21h18' fill='none' stroke='%23edb864' stroke-width='1.4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to workbench</a>
+  <header class="site-header">
+    <div class="shell topbar">
+      <a class="brand" href="#workbench" aria-label="Dough Atlas workbench">
+        <span class="brand-mark" aria-hidden="true">◈</span><span>Dough Atlas</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="#workbench" id="workbench-nav" aria-current="page">Workbench</a>
+        <a href="#research" id="research-nav">Research</a>
+        <a class="github-link" href="https://github.com/aeae1/dough-atlas">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell">
+    <noscript><p class="callout">Enable JavaScript to use the recipe calculator and 3D atlas.</p></noscript>
+    <section id="workbench" aria-labelledby="workbench-title">
+      <div class="page-head">
+        <div>
+          <h1 id="workbench-title">Pizza dough workbench</h1>
+          <p>Tune your crust, explore the recipes around it, and get a formula for your oven.</p>
+        </div>
+        <a href="#research" class="source-count"><span id="anchor-count">—</span> published formulas</a>
+      </div>
+      <div class="workbench-grid">
+        <section class="panel controls" aria-labelledby="controls-title">
+          <div class="panel-head">
+            <h2 id="controls-title">Crust profile</h2>
+            <button type="button" class="text-button" id="reset">Reset</button>
+          </div>
+          <div class="presets" id="presets" aria-label="Style starting points"></div>
+          <div id="sliders"></div>
+          <div class="divider"></div>
+          <h2 class="lower-head">Oven &amp; batch</h2>
+          <form id="setup">
+            <div class="field">
+              <label for="oven">Oven</label>
+              <select id="oven" name="oven">
+                <option value="pi" selected>Solo Stove Pi / Pi Prime</option>
+                <option value="outdoor">Other outdoor pizza oven</option>
+                <option value="home">Home oven</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <div class="field"><label for="diameter">Diameter (in)</label><input id="diameter" name="diameter" type="number" min="8" max="18" step=".5" value="13" inputmode="decimal"></div>
+              <div class="field"><label for="count">Pizzas</label><input id="count" name="count" type="number" min="1" max="12" value="1" inputmode="numeric"></div>
+            </div>
+            <div class="field" id="hours-field">
+              <label for="hours">Time until launch <output id="hours-value" for="hours">24 h</output></label>
+              <input id="hours" name="hours" type="range" min="3" max="96" value="24">
+              <span class="range-labels"><span>3 h</span><span>4 days</span></span>
+            </div>
+            <details class="setup-details">
+              <summary>Flour, surface &amp; temperatures</summary>
+              <div class="field">
+                <label for="flour">Flour</label>
+                <select id="flour" name="flour">
+                  <option value="auto" selected>Recommend a flour</option>
+                  <option value="00">Pizza flour (00)</option>
+                  <option value="bread">Bread flour</option>
+                  <option value="ap">All-purpose flour</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="surface">Baking surface</label>
+                <select id="surface" name="surface">
+                  <option value="stone" selected>Stone</option>
+                  <option value="steel">Steel</option>
+                  <option value="pan">Oiled round pan</option>
+                </select>
+              </div>
+              <div class="field"><label id="oven-temp-label" for="ovenTemp">Max stone temperature (°F)</label><input id="ovenTemp" name="ovenTemp" type="number" step="1" value="800" inputmode="numeric"></div>
+              <div class="field-row">
+                <div class="field"><label for="room">Room (°F)</label><input id="room" name="room" type="number" min="60" max="86" value="72" inputmode="numeric"></div>
+                <div class="field"><label for="fridge">Fridge (°F)</label><input id="fridge" name="fridge" type="number" min="34" max="40" value="38" inputmode="numeric"></div>
+              </div>
+            </details>
+          </form>
+        </section>
+        <section class="atlas panel" aria-labelledby="atlas-title">
+          <div class="atlas-header">
+            <div>
+              <h2 id="atlas-title">Recipe space</h2>
+              <p><span id="variance"></span> of formula variation mapped in 3D</p>
+            </div>
+            <label class="sr-only" for="view-mode">Map view</label>
+            <select id="view-mode" aria-label="Map view">
+              <option value="3d">3D orbit</option><option value="12">PC 1 × 2</option><option value="13">PC 1 × 3</option><option value="23">PC 2 × 3</option>
+            </select>
+          </div>
+          <div class="plot-wrap" id="plot-wrap">
+            <canvas id="plot" tabindex="0" aria-label="Recipe space. Drag or use arrow keys to rotate. Tab to the recipe picker to select a published point."></canvas>
+            <div id="plot-tooltip" class="plot-tooltip" hidden></div>
+            <div class="plot-buttons" aria-label="Map controls">
+              <button id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in">+</button>
+              <button id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out">−</button>
+              <button id="reset-view" type="button" aria-label="Reset camera" title="Reset camera">↺</button>
+            </div>
+          </div>
+          <div class="atlas-legend" id="legend"></div>
+          <div id="map-inspector" class="map-inspector">
+            <label class="sr-only" for="point-picker">Inspect a published recipe</label>
+            <select id="point-picker"><option value="">Inspect a published recipe</option></select>
+            <div id="point-details"></div>
+          </div>
+          <details class="axes-details">
+            <summary>What the axes measure</summary>
+            <dl id="axes"></dl>
+            <p>The position comes from measured recipe ratios and timings. Closer points use more similar formulas.</p>
+          </details>
+        </section>
+        <section class="panel recipe" aria-labelledby="recipe-title">
+          <div class="panel-head">
+            <h2 id="recipe-title">Your recipe</h2>
+            <button id="copy" class="text-button" type="button">Copy</button>
+          </div>
+          <div class="yield">
+            <p id="style-fit"></p>
+            <div><strong id="mass">—</strong><span> g</span></div>
+            <p id="batch-summary"></p>
+          </div>
+          <div class="recipe-metrics">
+            <div><strong id="hydration">—</strong><span>Hydration</span></div>
+            <div><strong id="duration">—</strong><span>To launch</span></div>
+            <div><strong id="bake-temp">—</strong><span id="bake-label">Stone target</span></div>
+          </div>
+          <table class="ingredients">
+            <caption class="sr-only">Ingredients and baker's percentages</caption>
+            <thead><tr><th scope="col">Ingredient</th><th scope="col">Grams</th><th scope="col">Baker’s %</th></tr></thead>
+            <tbody id="ingredients"></tbody>
+          </table>
+          <div id="fit-note" class="fit-note"></div>
+          <p id="copy-status" role="status" class="sr-only"></p>
+        </section>
+      </div>
+      <div class="detail-grid">
+        <section class="panel lower-panel" aria-labelledby="schedule-title">
+          <div class="panel-head">
+            <h2 id="schedule-title">Mix to bake</h2><span id="schedule-total" class="minor"></span>
+          </div>
+          <div id="ferment-bar" class="ferment-bar" aria-hidden="true"></div>
+          <ol class="timeline" id="timeline"></ol>
+        </section>
+        <section class="panel lower-panel" aria-labelledby="outcome-title">
+          <div class="panel-head">
+            <h2 id="outcome-title">Expected result</h2>
+            <span id="confidence" class="confidence"></span>
+          </div>
+          <div id="outcome"></div>
+          <div id="drivers" class="drivers"></div>
+        </section>
+      </div>
+      <section class="reference-panel" aria-labelledby="nearest-title">
+        <div class="panel-head">
+          <h2 id="nearest-title">Closest reference recipes</h2>
+          <a href="#research">Compare the research</a>
+        </div>
+        <div id="nearest" class="nearest-grid"></div>
+      </section>
+    </section>
+    <section id="research" hidden aria-labelledby="research-title">
+      <div class="page-head">
+        <div>
+          <h1 id="research-title">Recipe research</h1>
+          <p>Compare formulas on the same scale and read what happened in home kitchens.</p>
+        </div>
+        <a class="source-count" href="#workbench">Back to workbench</a>
+      </div>
+      <div id="research-findings" class="findings-grid"></div>
+      <section class="panel lower-panel library-panel" aria-labelledby="reference-title">
+        <div class="panel-head">
+          <h2 id="reference-title">Formula comparison</h2>
+          <label class="field inline-field" for="filter">Style <select id="filter"><option value="all">All styles</option></select></label>
+        </div>
+        <p class="table-intro">Baker’s percentages use flour as 100%. Time is the representative ferment from each source. Open a formula to see its handling, conversion notes, and linked bake reports.</p>
+        <div id="reference-details" class="reference-details"></div>
+        <div class="table-scroll" tabindex="0" aria-label="Scrollable recipe comparison">
+          <table class="comparison">
+            <thead><tr><th scope="col">Recipe</th><th scope="col">Style</th><th scope="col">Water</th><th scope="col">Salt</th><th scope="col">Fat</th><th scope="col">Sugar</th><th scope="col">IDY</th><th scope="col">Time</th></tr></thead>
+            <tbody id="comparison-body"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="panel lower-panel reports-panel" aria-labelledby="reports-title">
+        <div class="panel-head"><h2 id="reports-title">Reader bake reports</h2><span id="reports-count" class="minor"></span></div>
+        <p class="table-intro">Firsthand reports supply texture, flavor and handling clues. Flour, toppings, proofing and ovens vary from bake to bake.</p>
+        <div id="reports" class="reports-grid"></div>
+      </section>
+      <details class="panel lower-panel methodology">
+        <summary>Model and source notes</summary>
+        <div id="methodology"></div>
+      </details>
+    </section>
+  </main>
+  <footer class="shell footer"><span>Dough Atlas</span><a href="#research">Sources &amp; method</a><a href="https://github.com/aeae1/dough-atlas">Source code</a></footer>
+</body>
+</html>
+
