@@ -88,10 +88,10 @@ export class RecipePlot {
     const rise = y * Math.cos(this.pitch) - spinZ * Math.sin(this.pitch);
     const depth = y * Math.sin(this.pitch) + spinZ * Math.cos(this.pitch);
     const ratio = 5.8 / (5.8 - depth);
-    const dimension = Math.min(width * .315, height * .335) * zoom;
+    const dimension = Math.min(width * .305, height * .303) * zoom;
     return {
       x: width * 0.50 + spinX * dimension * ratio,
-      y: height * 0.49 - rise * dimension * ratio,
+      y: height * 0.46 - rise * dimension * ratio,
       depth,
       ratio,
     };
@@ -140,7 +140,7 @@ export class RecipePlot {
     this.line([-limit, limit, -limit], [limit, limit, -limit], colors.axis, [], 1.2);
     this.line([-limit, -limit, -limit], [-limit, limit, -limit], colors.axis, [], 1.2);
     this.line([-limit, -limit, -limit], [-limit, -limit, limit], colors.axis, [], 1.2);
-    this.label([limit, limit, -limit], 'PC 1', [20, 10], '#d0dfd3');
+    this.label([limit, limit, -limit], 'PC 1', [22, 23], '#d0dfd3');
     this.label([-limit, -limit, -limit], 'PC 2', [-18, 9], '#d0dfd3');
     this.label([-limit, -limit, limit], 'PC 3', [-16, -10], '#d0dfd3');
   }
@@ -223,6 +223,11 @@ export class RecipePlot {
       ctx.fillStyle = colors.text;
       this.live.forEach((value, i) => ctx.fillText('PC ' + (i + 1) + '  ' + (value >= 0 ? '+' : '') + value.toFixed(2), 13, 16 + i * 15));
     }
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'bottom';
+    ctx.font = '12px system-ui, sans-serif';
+    ctx.fillStyle = colors.text;
+    ctx.fillText(this.mode === '3d' ? 'Drag to rotate · Select a point' : 'Select a point to inspect it', 13, this.height - 14);
   }
 
   coordinates(event) {
